@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDI Studio · 音訊轉譜</title>
+<meta name="description" content="在本機將音訊轉成 MIDI，對照原音試聽、框選段落編修並匯出。">
+<link rel="icon" type="image/png" sizes="72x72" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAADv0lEQVR4nOycT0gUURjAv5ldIgpScYlabSkr2tLAv1T052CKly4ZeBM6hBF06S5J0SHoWkHiIfAW5MlLaB76Q4WikpobSUaIJws9RIfQ1/ve7Lrr7My+ndEZ3s58Pxh2Z95TmN++b96fmfmi4JDjbY0ndaa1a6Cd47u1fEvwrQzUZI1vP/k2x4B92NDYyLfRyXkn/0ArtmKyteU6ALvB/+I8lDIM3vPTHkiNjT8vprpUULKtpRM22D1esw6CBINZ0LW+1Oj4UKFqBQUlLzc/4x89EGz6U68nbtoVWgo60d4Q19YjL0o+nIqFhx2LrHd9HZlaNhflCUrLeRW4kJLBQ45L6jBL0s310i0nXHIQfs7i3E1EcnfENUeDqxBWNEjEauLxlcXl4eyhNKK3YuwlENyKdi3Tu2VDDLtywiDHhRAkBoFhvO7YwV0YA+PNFsRHyIQJw4mGc6sI078Akce6tnEqihNPICxBN9H0rJywAN1EwViyIKypRUEJIOxIoCBVF7tUoCwKCnPsyGHo7uyEM431Yv/T5DQMDg3BwuIP8AuNz78YKAjKefzgPh/1b11wYIzB7d67vknSQVGw5ZjlIHgMy/xC2RDLhJXTsp1GWUFWraeYsp1G2RBTBRIkgQRJ2NY1SIVxite4FmQ1Tjnb1CBk+TlO8RrXIabKOMVrXLcgVcYpXuNakCrjFK+hXkyC0rN5pyQr90JPfTVcrC4X+2+XVqF/eglSv/6AWwIjCOUMXqnbEt6XDlUIWd3Ds64lBSbEsOXY9apY5pbAtKBMWDktkxEYQV71qtSLSfC1BZXi3M03QaU6d/MtxEp17uZbCyrVuZtvgkp17ka9mAQSJIEESSBBEkiQBBIkgQRJIEESSJAE14LwQSYnZarVLxbXgnCpwkmZ1/Vxgd6OQmUyXAvCdRy7XxLL/K6Pdy/s6mOZWyKxmvgd/rkbHPJ7dRU+Tk1BZXkFVB08II7hL/vwyVPLtR2v66/8/SdaSmzPLkjsM04H93vfLGznts8aPsT5mX85DYQVMxhic0DYMadjRgIgLEE3OqZrAMISdKOLXBYiXQOxBe4E3aS7eW0ACBOGk+xbz63NM/TeahoGs6mxCdGzZweKutYHhEGOi83EAivfl+fxpXr+tQnCDSY7eZTZybvfwkPtXWiSmpjhF2YeWhdyD+XNxTALisitEzaM5CZd5sN5gjD7CWZBCVXXb6TH6SgqPU4ulGDJlP3FDGZBiR2tmuGGa7nK/RAkjBRdt3IvyFZQkjcJjp8aCFuawP8AAAD//zMtewkAAAAGSURBVAMAYeafeDCQOMEAAAAASUVORK5CYII=">
+<style>
+:root {
+  color-scheme:light;
+  --font-ui:Inter, "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono:"IBM Plex Mono", Consolas, monospace;
+  --page:#efeee8; --rail:#f7f6ef; --deck:#fcfbf5; --raised:#e0e5d9;
+  --well:#eaede3; --field:#fffef9; --line:#c0c5b9; --line-soft:#d9dcd1;
+  --input-edge:#a1aa99; --ink:#242c25; --muted:#485449; --quiet:#59655a;
+  --accent:#365d47; --accent-strong:#294b38; --on-accent:#fffdf5;
+  --accent-wash:#e0e9d9; --warning:#924513; --error:#9e332b;
+  --shadow:#24332625; --focus:#b44c12;
+  --roll-ruler:#222c26; --roll-row:#29332c; --roll-row-black:#252e28;
+  --roll-grid:#3d4940; --roll-octave:#566257; --roll-key:#e5e5d8; --roll-key-black:#48554a;
+  --roll-key-label:#27352a; --roll-time:#c4cdbf; --wave-unplayed:#a5bb9b; --wave-played:#f9a368;
+  --cursor:#ffad70; --selection:#ff9b4e40; --selection-edge:#ffb97c;
+  --track-1:#b4db9e; --track-2:#ecb179; --track-3:#a8d5dc; --track-4:#d0b8eb;
+  --track-5:#efcf77; --track-6:#efabbc; --track-7:#88d8bf; --track-8:#a9bfe3;
+}
+* { box-sizing:border-box; }
+html { scroll-padding-top:16px; }
+body {
+  min-width:0;
+  margin:0;
+  background:var(--page);
+  color:var(--ink);
+  font:15px/1.5 var(--font-ui);
+}
+[hidden] { display:none !important; }
+h1, h2, h3, p { margin:0; }
+h1, h2, h3 { min-width:0; overflow-wrap:break-word; }
+h1 { text-wrap:balance; }
+button, a, input, select { font:inherit; }
+button, select, summary, input[type="checkbox"], input[type="range"], a.download { cursor:pointer; }
+button:not(:disabled):active, a.download:active { background:var(--accent-wash); }
+button:disabled, input:disabled, select:disabled {
+  cursor:not-allowed; color:var(--quiet); background:var(--well); opacity:.55;
+}
+:where(button, a, input, select, summary):focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+button, select, input:not([type="range"], [type="checkbox"]) {
+  min-height:34px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  background:var(--field);
+  color:var(--ink);
+}
+button { padding:4px 8px; }
+button:not(:disabled):hover, select:not(:disabled):hover { border-color:var(--quiet); }
+input:not([type="range"], [type="checkbox"]), select { max-width:100%; padding:4px 8px; border-color:var(--input-edge); }
+input[type="checkbox"], input[type="range"], progress { accent-color:var(--accent); }
+label { color:var(--muted); font-size:13px; }
+.quiet { color:var(--quiet); font-size:13px; }
+.error { color:var(--error); overflow-wrap:anywhere; }
+
+#versionNotice { padding:8px 3vw; background:var(--deck); color:var(--warning); font-size:14px; }
+.topbar { background:var(--deck); border-bottom:1px solid var(--line); }
+.top, .workbench { max-width:1536px; margin-inline:auto; }
+.top { min-height:66px; padding:10px clamp(16px,3vw,48px); display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.brand,.engine { display:flex; align-items:center; gap:11px; }
+.brand strong { font:650 24px/1.1 var(--font-ui); letter-spacing:-.055em; }
+.piano-mark { width:38px; height:36px; border-radius:9px; display:flex; padding:8px 7px; gap:2px; align-items:end; background:#284334; }
+.piano-mark i { display:block; width:4px; height:75%; background:#e1e9d7; border-radius:2px; }
+.piano-mark i:nth-child(2) { height:44%; } .piano-mark i:nth-child(3) { height:95%; }
+.piano-mark i:nth-child(4) { height:62%; background:#f4a36c; }
+.engine { gap:14px; color:var(--quiet); font:12px var(--font-mono); }
+.engine time { padding-left:14px; border-left:1px solid var(--line); }
+.usage-panel { display:flex; gap:14px; align-items:center; margin-right:auto; padding:7px 12px; color:#e4ecda; background:#243528; border-radius:7px; font:600 11px/1.2 var(--font-mono); }
+.usage-meter { display:grid; grid-template-columns:auto 46px 4ch; gap:5px; align-items:center; }
+.usage-meter b { text-align:right; font:inherit; font-variant-numeric:tabular-nums; }
+.usage-grid { height:12px; background:linear-gradient(to right,#b9d5a3 var(--load,0%),#516154 var(--load,0%)); mask-image:repeating-linear-gradient(to right, black 0 3px, transparent 3px 5px),repeating-linear-gradient(to bottom, black 0 3px, transparent 3px 5px); mask-composite:intersect; }
+.usage-meter:last-child .usage-grid { background:linear-gradient(to right,#efac79 var(--load,0%),#516154 var(--load,0%)); }
+@media (max-width:760px) { .usage-panel { display:grid; gap:3px; } }
+@media (max-width:510px) { .top { flex-wrap:wrap; } .top .engine { margin-left:auto; } .usage-panel { order:3; display:flex; justify-content:space-between; width:100%; } }
+.mobile-nav { display:none; }
+.workbench { display:grid; grid-template-columns:minmax(250px,295px) minmax(0,1fr); align-items:start; gap:clamp(18px,2.2vw,36px); padding:25px clamp(16px,3vw,48px) 70px; }
+.sidebar,.workspace { min-width:0; }
+.import-panel,.queue,.long-import,.editor,.section-edit,#exports,.status { background:var(--deck); border:1px solid var(--line); border-radius:15px; }
+.import-panel,.queue { padding:18px; }
+.import-panel h2,.queue h2,.editor-head h2,.section-edit h3 { font-size:17px; font-weight:700; letter-spacing:.015em; }
+.import-switch { display:grid; grid-template-columns:1fr 1fr; gap:3px; margin:14px 0 12px; padding:3px; border-radius:9px; background:#e5e8de; }
+.import-switch button { min-width:0; min-height:33px; border:1px solid transparent; border-radius:7px; background:transparent; font-size:13px; color:var(--muted); }
+.import-switch button[aria-pressed="true"] { color:var(--ink); background:var(--field); box-shadow:0 1px 3px var(--shadow); }
+.drop { display:grid; width:100%; justify-items:center; gap:8px; padding:15px 9px; border:1px dashed #839880; border-radius:11px; background:#edf2e5; text-align:center; }
+.drop:not(:disabled):hover,.drop.drag { background:#dfebd5; border-color:var(--accent); }
+.upload-mark { position:relative; width:36px; height:36px; border:1px solid #acbca6; border-radius:10px; background:#f7faef; color:#32553a; font:25px/29px var(--font-ui); }
+.upload-mark::after { content:""; position:absolute; width:14px; height:4px; border:1.5px solid currentColor; border-top:0; bottom:6px; left:9px; }
+.drop strong,.drop small { display:block; }
+.drop strong { font-size:14px; } .drop small { margin-top:3px; color:var(--muted); font-size:12px; }
+.drop .browse { color:var(--accent); font-weight:650; font-size:13px; border-bottom:1px solid #95a78e; }
+.import-options { display:grid; gap:10px; margin-top:15px; }
+.import-options label { display:grid; gap:4px; }
+.import-options .trim-option { display:flex; align-items:center; gap:6px; }
+.import-options select { width:100%; }
+.guide-link { margin-top:13px; color:var(--accent); background:transparent; font-size:13px; }
+#analysisGuide, #cacheDialog { width:min(720px,calc(100% - 24px)); max-height:88vh; overflow:auto; color:var(--ink); background:var(--deck); border:1px solid var(--line); border-radius:8px; padding:clamp(14px,3vw,24px); }
+dialog::backdrop { background:#000a; }
+dialog header, .cache-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; }
+#cacheTarget { max-width:100%; }
+#cacheList { list-style:none; padding:0; max-height:32vh; overflow:auto; }
+#cacheList li { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--line-soft); }
+#cacheList li span:first-child { overflow-wrap:anywhere; min-width:0; }
+#cacheList li span:last-child { flex-shrink:0; text-align:right; }
+.playback-workspace { display:grid; grid-template-columns:minmax(0,1fr); align-items:stretch; gap:12px; }
+.playback-workspace:has(#glowPanel:not([hidden])) { grid-template-columns:minmax(0,1.7fr) minmax(258px,1fr); }
+.playback-workspace > * { min-width:0; }
+#glowPanel { border:1px solid var(--line); border-radius:15px; padding:13px 15px; background:var(--deck); }
+#glowPanel h2 { margin:0 0 8px; font-size:16px; }
+.playback-workspace > .player { display:flex; flex-direction:column; justify-content:space-between; }
+.glow-master { margin-top:3px; }
+.glow-mix { display:grid; gap:2px; margin:0 0 8px; padding:0; border:0; min-width:0; }
+.glow-mix .preview-voice { color:var(--ink); margin-bottom:3px; }
+.glow-mix select { min-width:0; }
+.glow-row { display:grid; grid-template-columns:77px minmax(36px,1fr) 49px; gap:5px; align-items:center; min-height:29px; border-bottom:1px solid var(--line-soft); }
+.glow-row label { display:flex; gap:5px; align-items:center; color:var(--ink); }
+.glow-row input[type="range"] { width:100%; margin:0; }
+.glow-row output { text-align:right; font:12px var(--font-mono); color:var(--muted); }
+#glowStatus,#glowLiveStatus { margin:5px 0 0; font-size:12px; }
+#glowProgress { width:100%; height:7px; }
+#glowDownload:not([hidden]) { display:inline-flex; }
+#glowLive[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+#stemRoll { display:block; width:100%; height:49px; background:var(--roll-ruler); }
+@media(max-width:920px) {
+  .playback-workspace:has(#glowPanel:not([hidden])) { grid-template-columns:minmax(0,1fr); }
+}
+.storage-location { display:grid; gap:5px; margin:16px 0; }
+.storage-location input { width:100%; min-height:34px; color:var(--muted); font:12px var(--font-mono); }
+.song-foot { display:flex; flex-wrap:wrap; gap:4px 7px; align-items:center; margin-top:4px; }
+.song-foot .song-storage { border-radius:4px; padding:1px 5px; background:#e7ecdf; font:11px var(--font-mono); }
+.song-foot .song-stamp { color:var(--muted); font:11px/1.4 var(--font-mono); }
+@media (max-width:480px) { #cacheList li { display:grid; gap:3px; } #cacheList li span:last-child { text-align:left; } }
+.song-storage, #progressDetail { color:var(--muted); }
+#progressDetail { font-size:12px; margin:6px 0 0; }
+#analysisGuide section { padding:14px 0 4px; border-top:1px solid var(--line); }
+#analysisGuide .guide-picker { display:grid; gap:4px; margin:12px 0; font-weight:600; }
+#analysisGuide select { width:100%; }
+#analysisGuide ol { padding-inline-start:1.9em; margin:10px 0; }
+#analysisGuide li { padding-inline-start:.35em; margin:.85em 0; }
+#analysisGuide li::marker { color:var(--accent); font-weight:700; }
+#analysisGuide li strong { display:block; }
+#analysisGuide details { margin:12px 0 4px; }
+#analysisGuide h3 { margin:0 0 6px; }
+#analysisGuide p { margin:6px 0; }
+#yamahaGuide :is(code, a) { overflow-wrap:anywhere; }
+#analysisGuide dl { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; margin:8px 0; }
+#analysisGuide dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+#uploadNotice { margin-top:8px; overflow-wrap:anywhere; }
+.queue { border-top:1px solid var(--line); padding-top:20px; }
+.queue h2 { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-bottom:8px; }
+.queue h2 small { font-weight:400; }
+#songList { max-height:min(52vh,560px); overflow:auto; display:grid; gap:4px; padding:4px; margin-inline:-4px; }
+.song {
+  min-width:0; width:100%; display:grid; gap:0; padding:4px 8px;
+  text-align:left; background:transparent; border-color:transparent;
+}
+.song span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+.song small { font-size:12px; overflow-wrap:anywhere; }
+.song[aria-current="true"] { background:var(--accent-wash); border-color:var(--accent); }
+.song-row { position:relative; min-width:0; }
+.song-actions { position:absolute; inset-inline-end:5px; top:50%; translate:0 -50%; display:flex; gap:3px; opacity:0; pointer-events:none; }
+.song-actions button { display:grid; place-items:center; width:31px; height:31px; padding:0; }
+.song-actions svg { width:16px; height:16px; }
+.song-row:is(:hover,:has(:focus-visible)) .song-actions { opacity:1; pointer-events:auto; }
+.song-row:is(:hover,:has(:focus-visible)):has(.song-actions:not([hidden])) .song { padding-inline-end:42px; }
+.song-row:is(:hover,:has(:focus-visible)):has(.song-cancel:not([hidden])) .song { padding-inline-end:76px; }
+@media (hover:none) {
+  .song-actions { opacity:1; pointer-events:auto; }
+  .song-row:has(.song-actions:not([hidden])) .song { padding-inline-end:42px; }
+  .song-row:has(.song-cancel:not([hidden])) .song { padding-inline-end:76px; }
+}
+
+.workspace { min-width:0; padding:20px clamp(16px,2.05vw,32px) 88px; }
+.workspace-head { min-height:36px; display:flex; align-items:baseline; justify-content:space-between; gap:8px 20px; margin-bottom:12px; }
+.workspace-head h1 { font-size:clamp(23px,2.5vw,29px); font-weight:690; letter-spacing:-.025em; }
+.workspace-head p { color:var(--quiet); font-size:13px; }
+.status { padding:8px 12px; margin-bottom:8px; background:var(--rail); border:1px solid var(--line-soft); border-radius:6px; }
+progress[value="100"] { display:none; }
+.status-line { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:13px; }
+progress { display:block; width:100%; height:7px; margin-block:4px; }
+.file-notice, .compare-note { color:var(--warning); font-size:13px; overflow-wrap:anywhere; }
+#pianoDecayNotice { font-size:13px; font-weight:500; color:var(--muted); }
+.studio { min-width:0; border:1px solid var(--line); border-radius:9px; background:var(--deck); }
+.transport { display:grid; gap:8px; padding:12px 16px 12px; border-bottom:1px solid var(--line); }
+.now-playing { display:flex; align-items:center; gap:12px; min-width:0; }
+.current-file { display:flex; flex:1; justify-content:space-between; align-items:center; gap:8px 16px; min-width:0; }
+#fileName { min-width:0; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font-size:17px; font-weight:660; }
+#clock { flex:none; color:var(--ink); font:15px var(--font-mono); white-space:nowrap; }
+.play {
+  flex:none; width:40px; min-height:37px; border-color:var(--accent);
+  background:var(--accent); color:var(--on-accent); font-size:17px;
+}
+.play::before {
+  content:""; display:block; margin-inline:auto; width:11px; height:13px;
+  background:currentColor; clip-path:polygon(0 0, 100% 50%, 0 100%);
+}
+.play[data-playing]::before { background:none; clip-path:none; border-inline:3px solid currentColor; }
+.play:not(:disabled):hover { background:var(--accent-strong); border-color:var(--accent-strong); }
+.preview-controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; min-width:0; }
+.preview-controls :is(.mix-control, .level-control, .preview-voice) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+  min-width:0; max-width:100%; color:var(--muted); font-size:13px;
+}
+.preview-voice select, .level-control button { min-height:31px; }
+#arrangeCover, #auditionStyle, #compareStyle { color:var(--accent); font-size:13px; }
+.style-compare { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
+.style-compare p { flex-basis:100%; }
+#previewNotice { color:var(--accent); }
+.level-control button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.preview-controls input[type="range"] { appearance:none; width:clamp(75px,9vw,115px); height:30px; margin:0; background:transparent; }
+.preview-controls input::-webkit-slider-runnable-track { height:4px; background:linear-gradient(to right,var(--accent) 0 var(--fill,0%),var(--line) var(--fill,0%) 100%); border-radius:5px; }
+.preview-controls input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-4px; background:var(--accent); border-radius:50%; }
+.preview-controls input::-moz-range-track { height:4px; background:var(--line); border-radius:5px; }
+.preview-controls input::-moz-range-progress { height:4px; background:var(--accent); border-radius:5px; }
+.preview-controls input::-moz-range-thumb { width:12px; height:12px; background:var(--accent); border:0; border-radius:50%; }
+#volumeDb { min-width:4.1em; text-align:right; font:12px var(--font-mono); }
+
+.waveform { padding:8px 12px 8px; background:var(--well); border-bottom:1px solid var(--line); }
+#wave { width:100%; height:62px; display:block; cursor:crosshair; }
+.seekrow { display:flex; align-items:center; gap:8px; font:12px var(--font-mono); color:var(--muted); }
+#seek { width:100%; min-width:0; margin:0; }
+
+.editor { min-width:0; }
+.editor-head { display:flex; justify-content:space-between; align-items:center; gap:8px 12px; padding:8px 12px; }
+.editor-head label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.editor-head select { min-height:30px; }
+.tracks { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:0 12px 8px; }
+.tracks h3 { color:var(--muted); font-size:12px; font-weight:550; }
+#trackList { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+#trackList button {
+  max-width:100%; min-height:30px; display:grid; grid-template-columns:8px minmax(0,1fr) auto;
+  gap:8px; align-items:center; padding:4px 8px; border-color:var(--line-soft);
+  background:var(--rail); font-size:13px;
+}
+#trackList button:hover, #trackList button[aria-pressed="true"] { background:var(--accent-wash); border-color:var(--line); }
+#trackList small { color:var(--muted); font-size:12px; }
+.track-label { overflow:hidden; text-overflow:ellipsis; }
+.swatch { width:8px; height:8px; border-radius:2px; }
+#rollPlayhead { position:absolute; inset:0 auto 0 0; width:1.5px; background:var(--cursor); pointer-events:none; }
+.roll-area { position:relative; min-width:0; border-top:1px solid var(--line); }
+#roll { width:100%; height:clamp(240px,35vh,420px); display:block; cursor:crosshair; }
+.empty {
+  position:absolute; top:50%; left:calc(50% + 20px); transform:translate(-50%,-50%);
+  width:max-content; max-width:calc(100% - 70px); color:var(--ink); background:var(--well);
+  border:1px solid var(--line); border-radius:5px; padding:8px 12px; text-align:center; pointer-events:none;
+}
+
+.section-edit { display:grid; gap:8px; padding:12px 12px; border-top:1px solid var(--line); }
+.edit-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.edit-row :is(button,select) { font-size:13px; }
+.edit-row input[type="number"] { width:76px; }
+.edit-row button[aria-pressed="true"], #queueClip { color:var(--on-accent); background:var(--accent); border-color:var(--accent); }
+.section-edit details { border-top:1px solid var(--line-soft); padding-top:8px; }
+.section-edit details summary { width:fit-content; color:var(--accent); font-size:13px; }
+.section-edit details .edit-row { margin-top:8px; }
+#wave.repair-ready, #roll.repair-ready { touch-action:pan-y; }
+#wave.selecting, #roll.selecting { touch-action:none; }
+#repairBar {
+  position:fixed; z-index:5; left:50%; bottom:max(10px,env(safe-area-inset-bottom)); transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 20px); max-height:45dvh; overflow:auto;
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  padding:8px 8px; border:1px solid var(--selection-edge); border-radius:7px; background:var(--deck);
+  box-shadow:0 2px 6px var(--shadow);
+}
+#repairBar button { font-size:13px; }
+#repairBar button:is([data-edit="rebuild_piano"],[data-edit="rebuild_both"]) { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+#repairRange { color:var(--warning); font:12px var(--font-mono); }
+#exports { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 12px; border-top:1px solid var(--line); }
+#exports div { display:flex; gap:8px; flex-wrap:wrap; }
+a.download { display:inline-flex; align-items:center; min-height:34px; padding:4px 8px; text-decoration:none; color:var(--ink); border:1px solid var(--line); border-radius:5px; font-size:13px; }
+a.download:hover { border-color:var(--accent); }
+a.download:first-child { font-weight:650; background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+a.download:first-child:hover { background:var(--accent-strong); }
+
+.long-import { display:grid; gap:8px; margin:0 0 12px; padding:12px 12px; border:1px solid var(--line); border-radius:6px; background:var(--deck); }
+.long-source { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; }
+.long-source strong { overflow-wrap:anywhere; }
+.long-import audio { width:100%; height:40px; }
+#longControls { display:grid; gap:8px; }
+.long-timeline { position:relative; height:32px; background:var(--well); border:1px solid var(--line); border-radius:5px; cursor:crosshair; touch-action:pan-y; user-select:none; overflow:hidden; }
+#longHighlight, #longHead { position:absolute; inset-block:0; pointer-events:none; }
+#longHighlight { background:var(--selection); border-inline:1px solid var(--selection-edge); }
+#longHead { width:2px; background:var(--cursor); }
+.long-time { display:flex; justify-content:space-between; color:var(--muted); font:12px var(--font-mono); }
+.long-row, .long-mark { display:flex; flex-wrap:wrap; align-items:end; gap:8px 8px; }
+.long-mark { gap:4px; }
+.long-import label { display:grid; gap:4px; }
+#previewStyles { min-width:0; margin:8px 0; padding:8px 10px; border:1px solid var(--line); border-radius:5px; }
+#previewChoices { display:flex; flex-wrap:wrap; gap:6px 16px; }
+#previewChoices label { display:flex; align-items:center; gap:5px; }
+.long-mark input { width:105px; font-family:var(--font-mono); }
+.long-title { flex:1 1 170px; min-width:0; }
+.long-pending { margin:0; padding-left:20px; overflow-wrap:anywhere; font-size:13px; }
+.long-pending button { margin-left:8px; }
+
+/* Player and score have separate surfaces so the active timeline is always easy to locate. */
+button,select,input:not([type="range"],[type="checkbox"]),a.download { border-radius:8px; }
+button:disabled,input:disabled,select:disabled { opacity:.64; }
+h2,h3 { line-height:1.35; }
+.queue { margin-top:14px; }
+.queue h2 { margin:0; align-items:center; }
+.queue h2 small { font:12px var(--font-mono); }
+#openCache { min-height:28px; padding:2px 8px; margin:6px 0; }
+#songList { padding:0; margin:5px 0 0; gap:2px; max-height:min(38vh,420px); }
+#songList:empty::after { content:"尚未匯入歌曲"; display:block; padding:12px 0 3px; color:var(--quiet); font-size:13px; }
+.song { position:relative; padding:9px 10px 9px 14px; border-radius:7px; }
+.song[aria-current="true"] { background:#e6ecdf; border-color:transparent; }
+.song[aria-current="true"]::before { position:absolute; content:""; left:3px; top:10px; bottom:10px; width:3px; border-radius:2px; background:var(--accent); }
+.song:hover { background:var(--well); }
+.song span { font-weight:620; }
+.workspace { padding:0; }
+.workspace-head { min-height:unset; margin:0 0 14px; align-items:center; }
+.workspace-head h1 { font-size:clamp(26px,2.2vw,35px); line-height:1.2; font-weight:720; letter-spacing:-.035em; }
+
+.status { padding:10px 15px; margin-bottom:12px; background:#e8eee2; border-color:#bbc9b6; }
+.status-line { color:#324d39; align-items:center; font-weight:630; gap:16px; }
+#stage { display:flex; align-items:baseline; gap:9px; }
+#stage::before { content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); }
+#percent { flex:none; font:600 18px/1.2 var(--font-mono); }
+.status:has(progress[value="100"]) #percent { font-size:14px; }
+progress { width:100%; height:6px; border:0; border-radius:4px; overflow:hidden; margin:7px 0 3px; }
+progress::-webkit-progress-bar { background:#ced7c7; }
+progress::-webkit-progress-value { background:var(--accent); }
+.studio { display:grid; gap:13px; background:transparent; border:0; }
+.player { --ink:#f4f2e5; --muted:#d4dcca; --quiet:#bbc8b7; --field:#354339; --line:#5a685b; --accent:#bad2a9; --on-accent:#223329; --well:#25312a;
+ background:#26322a; background-image:radial-gradient(#dce8d410 .8px,transparent .9px); background-size:5px 5px;
+ border-radius:17px; border:1px solid #28362c; padding:20px clamp(14px,1.8vw,27px) 14px; color:var(--ink); min-width:0; }
+.transport { padding:0; border:0; }
+.now-playing { gap:13px; }
+.current-file { align-items:center; }
+#fileName { font-size:clamp(16px,1.48vw,23px); font-weight:620; letter-spacing:-.015em; }
+#clock { display:flex; align-items:baseline; gap:5px; }
+#clockPosition { font:500 clamp(28px,3.1vw,48px)/1 Bahnschrift, var(--font-ui); font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
+.clock-total { color:var(--quiet); font:13px var(--font-mono); }
+.play { width:47px; height:47px; border:0; border-radius:50%; background:#ccdebd; color:#263d2e; }
+.play:not(:disabled):hover { background:#e1eed5; }
+.play:disabled { opacity:.85; color:#b7c7ae; background:#46554a; }
+.play::before { width:12px; height:14px; }
+.waveform { margin:15px 0 12px; padding:7px 12px; border:1px solid #4a5849; border-radius:9px; background:#202b23; }
+.wave-label { display:block; color:#b8c6b5; font-size:11px; letter-spacing:.08em; }
+#wave { height:58px; background-image:repeating-linear-gradient(90deg,#cfdfc50b 0 1px,transparent 1px 8.333%); }
+.seekrow { color:var(--quiet); font-size:11px; gap:10px; }
+#seek { accent-color:#e99a60; }
+.preview-controls { justify-content:space-between; gap:8px 18px; }
+.preview-controls :is(.mix-control,.level-control,.preview-voice) { flex-wrap:nowrap; color:var(--muted); }
+.preview-controls label { color:var(--muted); }
+.preview-controls button,.preview-controls select { border-color:var(--line); color:var(--ink); background:var(--field); }
+#volumeDb { color:#e3e6d8; min-width:3.6em; }
+.analysis-tools { display:grid; gap:5px; padding:12px 16px; border:1px solid var(--line-soft); border-radius:12px; background:var(--rail); }
+.analysis-tools:not(:has(> :not([hidden]))) { display:none; }
+.style-compare { gap:6px 10px; } .style-compare label { display:flex; gap:7px; align-items:center; }
+#styleHelp { margin-top:2px; }
+.editor { overflow:hidden; }
+.editor-head { padding:13px 17px 8px; }
+.tracks { padding:0 17px 12px; gap:6px 10px; }
+#trackList button { background:#eff1e9; border-radius:7px; min-height:29px; }
+#trackList button[aria-pressed="true"] { background:#dce6d5; border-color:#99ad92; }
+.swatch { box-shadow:inset 0 0 0 1px #18221960; }
+.roll-area { background:#26322a; }
+#roll { height:clamp(236px,30vh,360px); }
+.empty { color:#e6ebdf; background:#29352def; border:1px solid #697668; border-radius:18px; font-size:14px; }
+.section-edit { padding:15px 17px; gap:10px; }
+#selectRange { border-color:#8fa38c; background:#edf2e5; color:var(--accent); font-weight:650; }
+#selectRange[aria-pressed=true] { color:var(--on-accent); background:var(--accent); }
+#repairBar { border-color:#b3632e; background:#faf9f2; border-radius:12px; }
+#exports { padding:14px 17px; }
+#exports .quiet { flex:1 1 230px; }
+a.download { min-height:38px; padding-inline:13px; }
+a.download::before { content:"↓"; margin-right:6px; }
+.long-import { padding:16px; }
+.long-timeline { background:#253028; }
+#analysisGuide,#cacheDialog { border-radius:16px; }
+#analysisGuide li { line-height:1.65; }
+@media (min-width:851px) {
+ .sidebar { position:sticky; top:14px; align-self:start; max-height:calc(100dvh - 28px); overflow:auto; scrollbar-width:thin; padding-bottom:2px; }
+}
+@media (max-width:1050px) and (min-width:851px) {
+ .workbench { grid-template-columns:244px minmax(0,1fr); gap:16px; padding-inline:16px; }
+ .import-panel,.queue { padding:14px; }
+}
+@media (max-width:850px) {
+ html { scroll-padding-top:58px; }
+ .top { min-height:55px; }
+ .mobile-nav { position:sticky; top:0; z-index:4; display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border-block-end:1px solid var(--line); background:var(--deck); }
+ .mobile-nav a { flex:1; max-width:210px; color:var(--accent); text-decoration:none; text-align:center; padding:10px 4px; font-size:14px; font-weight:650; }
+ .mobile-nav a+a { border-left:1px solid var(--line-soft); }
+ body:has(#queuePanel[hidden]) #jumpQueue { display:none; }
+ .workbench { grid-template-columns:minmax(0,1fr); padding:14px clamp(10px,3vw,22px) 100px; gap:19px; }
+ .sidebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+ .queue { margin:0; } #songList { max-height:340px; }
+ .workspace-head { margin-bottom:10px; }
+}
+@media (max-width:580px) {
+ .top { gap:8px; padding-inline:14px; }
+ .engine { flex-direction:column; gap:2px; align-items:flex-end; font-size:11px; }
+ .engine time { border:0; padding:0; }
+ .brand strong { font-size:22px; }
+ .sidebar { grid-template-columns:minmax(0,1fr); }
+ .import-panel,.queue { padding:14px; }
+ .import-switch { margin-block:10px; }
+ .drop { grid-template-columns:auto 1fr; text-align:left; justify-items:start; align-items:center; gap:2px 12px; padding:12px; }
+ .drop .upload-mark { grid-row:span 2; }
+ .drop .browse { grid-column:2; }
+ .import-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .import-options select,.import-options input { min-width:0; width:100%; }
+ .import-options .trim-option { grid-column:1/-1; }
+ .trim-option input { width:auto; }
+ #songList { max-height:185px; }
+ .player { padding:14px 12px; }
+ .play { width:42px; height:42px; }
+ .current-file { display:grid; gap:4px; }
+ #fileName { white-space:normal; overflow-wrap:anywhere; line-height:1.3; }
+ #clockPosition { font-size:28px; } .clock-total { font-size:12px; }
+ .preview-controls { gap:5px 16px; }
+ .preview-controls input[type=range] { width:clamp(62px,19vw,105px); }
+ .editor-head,.tracks,.section-edit,#exports,.analysis-tools { padding-inline:12px; }
+ .editor-head { flex-wrap:wrap; }
+ #roll { height:246px; }
+ .style-compare select { min-width:0; }
+ #repairBar { max-height:40dvh; gap:5px; }
+ #repairBar button,.edit-row button,.download,.guide-link { min-height:38px; }
+ #exports div { width:100%; } #exports a { justify-content:center; }
+}
+
+
+
+.import-panel summary { display:flex; align-items:center; justify-content:space-between; cursor:pointer; list-style:none; }
+.import-panel summary::-webkit-details-marker { display:none; }
+.import-panel summary::after { content:""; width:8px; height:8px; border:solid var(--quiet); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin-right:4px; }
+.import-panel[open] summary::after { transform:rotate(225deg); }
+.roll-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+#followRoll { font-size:13px; }
+.studio:not(:has(#sectionEdit:not([hidden]))) #selectRange,
+.studio:has(#promptPanel:not([hidden])) :is(#selectRange, #advancedEdit, #selectionInfo, #sectionEdit [data-edit], #cropResult) { display:none; }
+.player-feedback { display:grid; gap:6px; }
+.player-feedback:not(:has(> :not([hidden]))) { display:none; }
+.workspace-head { display:flex; flex-wrap:wrap; gap:6px 12px; }
+#exports { flex:1 1 280px; min-width:0; display:flex; flex-direction:column-reverse; align-items:flex-end; padding:0; gap:4px; border:0; background:transparent; }
+#exports .quiet { flex:auto; font-size:12px; text-align:right; }
+#exports div { justify-content:flex-end; }
+#localOpen, #promptOpen { min-height:38px; font-size:13px; color:var(--accent); border-color:var(--accent); }
+#promptOpen[aria-expanded=true], #promptDone, #promptCopy {
+  color:var(--on-accent); background:var(--accent); border-color:var(--accent); }
+#promptFromRange { color:var(--accent); border-color:var(--accent); font-weight:650; }
+#promptTitle { margin-right:auto; }
+#promptSummary { font-size:13px; color:var(--accent); }
+#promptPanel { border-color:var(--accent); }
+#promptCapture { font-size:13px; }
+#promptCount { max-width:34em; overflow-wrap:anywhere; }
+@media (max-width:580px) {
+  #promptCapture { justify-content:center; gap:5px 8px; }
+  #promptCount { flex-basis:100%; text-align:center; }
+  #promptCapture button { padding-inline:8px; }
+  .studio:has(#promptCapture:not([hidden])) { padding-bottom:145px; }
+}
+#promptCapture { position:fixed; bottom:max(8px,env(safe-area-inset-bottom)); z-index:5; left:50%;
+  transform:translateX(-50%); padding:10px 12px; width:max-content;
+  max-width:calc(100% - 20px); background:var(--deck); border:1px solid var(--accent); border-radius:12px;
+  box-shadow:0 2px 8px var(--shadow); }
+#promptCount { margin-right:auto; font-variant-numeric:tabular-nums; }
+#promptPanel :is(h3, input, button, textarea) { scroll-margin-block:56px 70px; }
+#promptPanel { scroll-margin-top:56px; }
+#promptHint { margin:-5px 0 12px; text-align:right; font-size:13px; color:var(--accent); }
+.workspace-head:has(#exports[hidden], #promptOpen[hidden]) + #promptHint { display:none; }
+#promptPanel label { display:block; }
+#promptPanel textarea { width:100%; resize:vertical; font:inherit; padding:9px; color:var(--ink);
+  border:1px solid var(--line); border-radius:8px; background:var(--deck); }
+#promptReview { display:grid; gap:8px; min-width:0; }
+#promptText { min-height:160px; }
+#promptGuide { line-height:1.65; }
+#promptPanel .prompt-range { display:grid; gap:6px; }
+#promptPanel .prompt-range strong { font-variant-numeric:tabular-nums; }
+#promptPanel .prompt-symptoms { margin-top:0; }
+#promptPanel .prompt-symptoms label { display:flex; align-items:center; gap:4px; }
+#promptPanel .prompt-custom label { margin-bottom:6px; }
+#promptPanel .prompt-custom textarea { margin-top:6px; }
+#promptBounds { padding-top:10px; border-top:1px solid var(--line-soft); }
+#promptPanel :is(textarea, input):focus-visible { outline:2px solid var(--focus); }
+.prompt-range { padding:10px 0; border-top:1px solid var(--line-soft); }
+.prompt-range .edit-row { justify-content:space-between; }
+.prompt-symptoms { display:flex; gap:4px 14px; flex-wrap:wrap; margin-top:5px; }
+.prompt-symptoms label { padding-block:4px; font-size:13px; }
+.prompt-symptoms .prompt-custom { flex:1 1 100%; }
+#promptPanel :is(p, label, h3) { overflow-wrap:anywhere; }
+#promptBounds input { width:12ch; }
+#promptPanel :is(input,button,textarea) { scroll-margin-bottom:135px; }
+#promptPanel:not([hidden]) ~ #promptCapture { max-height:42dvh; overflow:auto; }
+#promptCapture:not([hidden]) { outline:1px solid var(--deck); }
+@media (max-width:580px) {
+ .import-panel summary { min-height:30px; }
+ .import-options .trim-option input { width:auto; }
+ #exports { flex-basis:100%; align-items:flex-start; }
+ #exports div { justify-content:flex-start; }
+ #exports .quiet, #promptHint { text-align:left; }
+ .roll-actions { gap:6px; } .roll-actions label { gap:5px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top">
+    <div class="brand"><span class="piano-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>MIDI Studio</strong></div>
+    <div class="usage-panel" aria-label="整台電腦即時使用率" title="整台電腦的使用率">
+      <span class="usage-meter" id="cpuMeter" title="整台電腦 CPU 使用率">CPU<i class="usage-grid" aria-hidden="true"></i><b>—</b></span>
+      <span class="usage-meter" id="gpuMeter" title="正在讀取 NVIDIA GPU 使用率">GPU<i class="usage-grid" aria-hidden="true"></i><b>—</b></span>
+    </div>
+    <div class="engine"><span id="buildVersion">v0.2.37</span><time id="buildTime" datetime="2026-12-14T16:01+08:00">2026-12-14 16:01</time></div>
+  </div>
+</header>
+<p id="versionNotice" role="status" hidden></p>
+<nav class="mobile-nav" aria-label="工作室區域"><a href="#importHeading" id="jumpImport">匯入</a><a href="#queuePanel" id="jumpQueue">歌曲清單</a><a href="#workspaceTitle">轉譜工作區</a></nav>
+<main class="workbench">
+  <aside class="sidebar" aria-label="音訊與歌曲">
+    <details class="import-panel" id="importDrawer" open>
+      <summary><h2 id="importHeading">匯入音訊</h2></summary>
+      <div class="import-switch" role="group" aria-label="音訊匯入方式">
+        <button id="standardMode" type="button" aria-pressed="true">整首／批次</button>
+        <button id="longMode" type="button" aria-pressed="false">長音樂分段</button>
+      </div>
+      <input id="file" type="file" multiple accept=".wav,.mp3,.flac,.m4a,.aac,.ogg,.aif,.aiff,.wma,.opus,.webm" hidden>
+      <button id="drop" class="drop" type="button" aria-labelledby="dropTitle" aria-describedby="dropHint"><span class="upload-mark" aria-hidden="true">↑</span><span><strong id="dropTitle">拖曳一首或多首音訊到這裡</strong><small id="dropHint">支援 wav、mp3、flac、m4a 等格式，最長 30 分鐘</small></span><span class="browse">選擇檔案</span></button>
+      <div class="import-options" id="standardOptions">
+        <label>分析方式
+          <select id="workflow">
+            <option value="piano_solo" selected>純鋼琴（保留原演奏）</option>
+            <option value="tsumugi_v2">動畫歌鋼琴改編（Tsumugi V2）</option>
+            <option value="groove_beta" hidden disabled>Groove</option>
+          </select>
+        </label>
+        <label id="uploadScopeLabel" hidden>分析範圍
+          <select id="uploadScope">
+            <option value="full">完整轉錄</option>
+            <option value="preview">先分析 30 秒</option>
+          </select>
+        </label>
+        <label id="uploadStartLabel" hidden>試聽起點
+          <input id="uploadStart" type="text" value="0:00" placeholder="例如 1:10">
+        </label>
+        <label id="trimImportLabel" class="trim-option" hidden>
+          <input id="trimImport" type="checkbox">先裁切再轉錄
+        </label>
+      </div>
+      <button class="guide-link" id="openAnalysisGuide" type="button" aria-haspopup="dialog">了解分析方式與容量</button>
+      <p id="uploadNotice" class="quiet" role="status" hidden></p>
+    </details>
+    <section class="queue" id="queuePanel" aria-label="歌曲清單" hidden>
+      <h2>歌曲清單 <small id="queueSummary" class="quiet"></small></h2>
+      <button id="openCache" class="guide-link" type="button" aria-haspopup="dialog" hidden>儲存管理</button>
+      <div id="songList" role="group" aria-label="選擇歌曲"></div>
+      <p id="queueNotice" class="error" role="alert" hidden></p>
+      <template id="songRowTemplate">
+        <div class="song-row">
+          <button class="song" type="button"><span></span><small class="quiet"></small><span class="song-foot"><small class="song-stamp" hidden></small><small class="song-storage" hidden></small></span></button>
+          <div class="song-actions" hidden>
+            <button class="song-cancel" type="button" title="取消分析" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <button class="song-remove" type="button" title="從清單移除">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+            </button>
+          </div>
+        </div>
+      </template>
+    </section>
+  </aside>
+  <div class="workspace">
+    <div class="workspace-head"><h1 id="workspaceTitle">轉譜工作區</h1><section id="exports" aria-label="匯出 MIDI 與音符文字檔" hidden><p class="quiet">兩種鋼琴版皆省略鼓組。人聲主旋律鋼琴降低伴奏音量。</p><div><a id="pianoLink" class="download">下載全鋼琴 MIDI</a><a id="leadLink" class="download">下載人聲主旋律 MIDI</a><a id="tracksLink" class="download">下載多軌 MIDI</a><a id="noteTextLink" class="download" title="依目前選取的 MIDI 版本匯出最新編修">下載音符 TXT</a><button id="localOpen" type="button" aria-controls="promptPanel" hidden>本機校對</button><button id="promptOpen" type="button" aria-controls="promptPanel" aria-expanded="false" title="先框選再按，或先按再框選，兩種方式都可以" hidden>AI 調整提示詞</button><button id="glowOpen" type="button" aria-controls="glowPanel" hidden>PianoGlow 混音匯出</button></div></section></div>
+    <p class="quiet" id="promptHint">先框選再按 AI，或先按 AI 再框選，都會自動帶入時間。</p>
+    <noscript><p class="file-notice">請啟用 JavaScript 以匯入音訊、播放及編修 MIDI。</p></noscript>
+    <section id="longImport" class="long-import" aria-label="長音樂分段" hidden>
+      <h2 id="sourceHeading">長音樂分段</h2>
+      <div class="long-source"><strong id="longFilename"></strong><span id="longStatus" class="quiet" role="status"></span></div>
+      <audio id="longAudio" controls preload="metadata" aria-label="長音檔預聽"></audio>
+      <form id="longControls" hidden>
+        <div id="longTimeline" class="long-timeline" aria-hidden="true"><i id="longHighlight"></i><i id="longHead"></i></div>
+        <div class="long-time"><span id="longTime">0:00</span><span id="longDuration"></span></div>
+        <p id="longRangeHelp" class="quiet">拖曳時間軸框選，或在播放時標記起點、終點。也可直接輸入時間（如 3:42.500）。</p>
+        <div class="long-row">
+          <div class="long-mark"><label>起點<input id="longStart" type="text" placeholder="0:00"></label><button id="markLongStart" type="button">標記起點</button></div>
+          <div class="long-mark"><label>終點<input id="longEnd" type="text" placeholder="0:00"></label><button id="markLongEnd" type="button">標記終點</button></div>
+          <button id="playLongClip" type="button">試聽選取範圍</button>
+        </div>
+        <fieldset id="previewStyles" hidden>
+          <legend>這一段的分析方式</legend>
+          <div id="previewChoices"></div>
+        </fieldset>
+        <div class="long-row">
+          <label class="long-title" id="clipTitleLabel">歌名<input id="clipTitle" type="text" placeholder="輸入或貼上歌名" required></label>
+          <label class="long-title" id="clipCreditLabel">作者／YouTube 頻道（沿用於後續段落）<input id="longCredit" type="text" placeholder="選填"></label>
+          <label id="clipStyleLabel">這一段的辨識模式
+            <select id="clipWorkflow"><option value="piano_solo" selected>純鋼琴</option><option value="tsumugi_v2">動畫歌鋼琴改編（Tsumugi V2）</option><option value="groove_beta" hidden disabled>Groove</option></select>
+          </label>
+          <button id="previewClip" type="submit" hidden>先分析 30 秒</button>
+          <button id="queueClip" type="submit">轉錄完整段落</button>
+          <button id="closePreviewPicker" type="button" hidden>關閉選段</button>
+        </div>
+      </form>
+      <ul id="longPending" class="long-pending" aria-label="正在送出的段落" hidden></ul>
+    </section>
+    <div id="status" class="status" hidden><div class="status-line" role="status"><span id="stage"></span><span id="percent"></span></div><progress id="progress" max="100" aria-label="轉譜進度"></progress><p id="progressDetail" hidden></p><p id="error" class="error" role="alert" hidden></p><p id="fileNotice" class="file-notice" role="status" hidden></p><p id="separationNotice" class="file-notice" role="status" hidden></p><p id="rhythmNotice" class="quiet" hidden></p><strong id="pianoDecayNotice" role="status" hidden></strong></div>
+    <section class="studio" aria-label="轉譜工作區">
+      <div class="playback-workspace">
+      <section class="player" aria-label="試聽播放器">
+        <div class="transport">
+        <div class="now-playing"><button id="play" class="play" type="button" aria-label="播放" disabled></button><div class="current-file"><h2 id="fileName">尚未載入音訊</h2><div id="clock" aria-label="播放時間"><span id="clockPosition">0:00</span><span class="clock-total"> / <span id="clockDuration">0:00</span></span></div></div></div>
+        </div>
+      <div class="waveform">
+        <label class="wave-label" for="seek">播放位置</label>
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <div class="seekrow"><span>0:00</span><input id="seek" type="range" min="0" max="1" step="0.01" value="0" disabled><span id="end">0:00</span></div>
+      </div>
+        <div class="preview-controls">
+          <div class="mix-control"><span>原音</span><input id="balance" type="range" min="0" max="100" step="1" value="0" aria-label="原音與 MIDI 混音" disabled><span id="balanceTarget">MIDI</span></div>
+          <div class="level-control"><label for="volume">音量</label><input id="volume" type="range" min="-45" max="6" step="1" value="0"><output id="volumeDb" for="volume">0 dB</output><button id="mute" type="button" aria-pressed="false">靜音</button></div>
+          <label class="preview-voice" hidden>MIDI 版本 <select id="previewMode" disabled><option value="piano">全鋼琴</option><option value="tracks">辨識樂器</option><option value="lead">人聲主旋律鋼琴</option></select></label>
+          <label id="pianoToneControl" class="preview-voice" hidden>鋼琴音色 <select id="pianoTone"><option value="yamaha">Yamaha Disklavier</option><option value="classic">舊音色</option></select></label>
+          <button id="arrangeCover" type="button" hidden>用動畫歌模式重算</button>
+        </div>
+      </section>
+      <aside id="glowPanel" aria-labelledby="glowTitle" hidden>
+        <h2 id="glowTitle">PianoGlow 混音</h2>
+        <fieldset class="glow-mix" id="glowMix" aria-label="混音聲部">
+          <label class="preview-voice">鋼琴音色 <select id="glowTone"><option value="yamaha">Yamaha Disklavier</option><option value="classic">舊音色</option></select></label>
+          <div class="glow-row" data-layer="piano"><label><input type="checkbox" checked>鋼琴</label><input type="range" min="-45" max="18" value="18" aria-label="鋼琴音量"><output>+18 dB</output></div>
+          <div class="glow-row" data-layer="drums"><label><input type="checkbox" checked>鼓組</label><input type="range" min="-45" max="18" value="-6" aria-label="鼓組音量"><output>−6 dB</output></div>
+          <div class="glow-row" data-layer="bass"><label><input type="checkbox" checked>原曲貝斯</label><input type="range" min="-45" max="18" value="-6" aria-label="原曲貝斯音量"><output>−6 dB</output></div>
+          <div class="glow-row" data-layer="other"><label><input type="checkbox" checked>其他伴奏</label><input type="range" min="-45" max="18" value="-6" aria-label="其他伴奏音量"><output>−6 dB</output></div>
+        </fieldset>
+        <div class="glow-row glow-master" id="glowMasterRow"><label for="glowMaster">輸出音量</label><input id="glowMaster" type="range" min="-24" max="0" value="-6"><output id="glowMasterValue" for="glowMaster">−6 dB</output></div>
+        <div class="cache-controls">
+          <button type="button" id="glowLive" aria-pressed="false">試聽混音</button>
+          <button type="button" id="glowRender">製作 ZIP</button>
+          <a class="download" id="glowDownload" hidden>下載 PianoGlow ZIP</a>
+        </div>
+        <p id="glowLiveStatus" class="quiet" role="status"></p>
+        <p id="glowStatus" class="quiet" role="status" hidden></p>
+        <progress id="glowProgress" max="100" aria-label="PianoGlow 準備進度" hidden></progress>
+      </aside>
+      </div>
+      <div class="player-feedback">
+        <p id="previewNotice" class="quiet" role="status" hidden></p>
+        <p id="liveNotice" class="quiet" role="status" hidden></p>
+        <p id="pianoToneNotice" class="quiet" role="status" hidden></p>
+        <div id="midiBinding" class="style-compare" hidden>
+          <button id="bindAudio" type="button">綁定原音</button>
+          <input id="bindingFile" type="file" accept="audio/*,.opus,.webm" hidden>
+          <span id="boundAudio" class="quiet"></span>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="editor-head"><h2>鋼琴卷軸</h2><div class="roll-actions"><label id="stemRollControl" hidden><input id="showStemRoll" type="checkbox" checked>分軌波形</label><button type="button" id="selectRange" aria-pressed="false">框選段落</button><button type="button" id="followRoll" hidden>回到播放位置</button><label>時間範圍 <select id="zoom" disabled><option value="60" selected>1 分鐘</option><option value="30">30 秒</option><option value="10">10 秒</option><option value="0">全曲</option></select></label></div></div>
+        <div class="tracks" role="group" aria-labelledby="trackHeading"><h3 id="trackHeading">辨識音軌</h3><p id="trackEmpty" class="quiet">轉譜後顯示樂器與音符數。</p><div id="trackList"></div></div>
+        <div class="roll-area"><canvas id="roll" aria-label="音高與時間圖" title="用 Shift＋滾輪或橫向滾輪左右瀏覽時間"></canvas><span id="rollPlayhead" aria-hidden="true" hidden></span><p class="empty" id="empty">匯入音訊後即可查看音符</p></div>
+        <canvas id="stemRoll" role="img" aria-label="與鋼琴卷軸對齊的鼓組、貝斯與其他伴奏波形" hidden></canvas>
+      </div>
+        <div id="repairBar" role="group" aria-label="選取段落的編修方式" hidden>
+          <span id="repairRange"></span>
+          <button type="button" id="promptFromRange" hidden aria-controls="promptPanel">用這段產生 AI 提示詞</button>
+          <button type="button" id="removeSelectedEdge" hidden>切除選取段</button>
+          <button type="button" id="keepSelected" hidden>保留選取範圍</button>
+          <button type="button" data-edit="boost_vocal_keep_rhythm" data-vocal-repair>加強人聲、保留節奏</button>
+          <button type="button" data-edit="rebuild_rhythm_keep_vocal" data-vocal-repair>重整節奏、保留人聲</button>
+          <button type="button" data-edit="rebuild_both" data-vocal-repair>人聲與節奏一起重做</button>
+          <button type="button" data-edit="rebuild_piano" hidden title="依原音重辨識，再校對快速樂句、落鍵、輕彈、八度與半音">重算鋼琴段落</button>
+          <button type="button" data-edit="remove_piano_room" hidden>清除本段殘響雜音</button>
+          <button type="button" data-edit="undo">復原上一版</button>
+          <button type="button" id="clearRange" aria-label="清除框選">關閉</button>
+        </div>
+      <section id="sectionEdit" class="section-edit" aria-label="段落編修" hidden>
+        <h3>段落編修</h3>
+        <div class="edit-row">
+          <button type="button" data-edit="remove_piano_room" data-whole-song hidden>清除全曲殘響雜音</button>
+          <label><input id="loopRange" type="checkbox"> <span id="loopLabel">循環試聽</span></label>
+          <label id="beforeLabel" hidden><input id="beforeEdit" type="checkbox"> 試聽編修前</label>
+          <span id="compareHint" class="compare-note" hidden>下載的 MIDI 仍為最新版。</span>
+          <button type="button" id="undoOutside" data-edit="undo" hidden>復原上一版</button>
+        </div>
+        <p class="quiet" id="selectionInfo">在波形或鋼琴卷軸拖曳一段，即可選擇重算方式。</p>
+        <details id="advancedEdit">
+          <summary>進階設定</summary>
+          <div class="edit-row">
+            <label>起點（秒） <input id="rangeStart" type="number" min="0" step="0.01"></label>
+            <label>終點（秒） <input id="rangeEnd" type="number" min="0" step="0.01"></label>
+            <label>編修音軌 <select id="editScope"></select></label>
+          </div>
+          <div class="edit-row">
+            <label>提前／延後（毫秒） <input id="shiftMs" type="number" min="-3000" max="3000" value="0"></label>
+            <label>音高（半音） <input id="shiftPitch" type="number" min="-24" max="24" value="0"></label>
+            <label>節奏比例（%） <input id="stretch" type="number" min="50" max="200" value="100"></label>
+            <button type="button" data-edit="shift">套用微調</button>
+            <button type="button" data-edit="delete">刪除選取音符</button>
+          </div>
+          <div class="edit-row">
+            <label>新增音高（MIDI） <input id="addPitch" type="number" min="0" max="127" value="60"></label>
+            <button type="button" data-edit="add">新增音符</button>
+            <button type="button" data-edit="rerun" data-legacy>重跑選取段落</button>
+            <button type="button" data-edit="voice" data-legacy>重辨識人聲</button>
+          </div>
+        </details>
+        <p id="editNotice" class="quiet" role="status" hidden></p>
+      </section>
+      <section id="promptPanel" class="section-edit" aria-labelledby="promptTitle" hidden>
+        <div class="edit-row">
+          <h3 id="promptTitle" tabindex="-1">AI 調整提示詞</h3><span id="promptSummary" role="status"></span>
+          <button id="promptClose" type="button">退出 AI</button>
+        </div>
+        <p class="quiet" id="promptGuide">在波形或鋼琴卷軸拖曳，或輸入時間加入段落。可為每段勾選問題，提示詞會自動更新。複製後再貼到 AI 聊天室。</p>
+        <div id="promptRanges"></div>
+        <form id="promptBounds" class="edit-row">
+          <label>起點 <input id="promptStart" placeholder="0:10.500" required></label>
+          <label>終點 <input id="promptEnd" placeholder="0:14" required></label>
+          <button type="submit">加入時間範圍</button>
+        </form>
+        <p id="promptNotice" class="quiet" role="status" hidden></p>
+        <div id="promptReview" hidden>
+          <div id="localReview" hidden>
+            <div class="edit-row"><button type="button" id="reviewScan">本機校對多餘音</button>
+              <span class="quiet">純鋼琴 · 不上傳 · 免 API</span></div>
+            <p class="quiet">依框選時間比對原音和相似樂句，找出可能多彈的中高音。請先試聽再勾選移除。文字說明只用於複製提示詞。</p>
+            <div id="reviewRows"></div>
+            <div class="edit-row"><button type="button" id="reviewApply" hidden>套用勾選</button>
+              <span class="quiet" role="status" id="reviewStatus"></span></div>
+          </div>
+          <label for="promptNotes">補充說明（選填）</label>
+          <textarea id="promptNotes" rows="3" maxlength="2000" placeholder="例如第 2 段原音唱了五個音節，MIDI 只有三個，希望補回原來的音高和時間。"></textarea>
+          <label for="promptText">提示詞預覽</label>
+          <textarea id="promptText" rows="8" readonly></textarea>
+          <div class="edit-row">
+            <button id="promptCopy" type="button">複製提示詞</button>
+            <button id="promptMore" type="button">再框選一段</button>
+            <span id="promptCopyNotice" class="quiet" role="status"></span>
+          </div>
+        </div>
+      </section>
+      <div id="promptCapture" class="edit-row" role="group" aria-label="框選要交給 AI 的段落" hidden>
+        <span id="promptCount" role="status"></span>
+        <button id="promptTypeTime" type="button">輸入時間</button>
+        <button id="promptDone" type="button">查看提示詞</button>
+        <button id="promptCancel" type="button">退出 AI</button>
+      </div>
+      <div class="analysis-tools">
+        <div id="styleComparison" class="style-compare" role="group" aria-label="重新選擇分析方式" hidden>
+          <label>分析方式 <select id="analysisStyle" aria-describedby="styleHelp"></select></label>
+          <button id="auditionStyle" type="button" hidden>先分析 30 秒</button>
+          <button id="compareStyle" type="button">轉錄整首以匯出</button>
+          <p id="styleHelp" class="quiet"></p>
+        </div>
+        <div id="completedActions" class="style-compare" role="group" aria-label="已完成轉譜的操作" hidden>
+          <button id="cropResult" type="button" hidden>裁切前後段</button>
+          <button id="regenerateResult" type="button">用同模式重新生成</button>
+        </div>
+      </div>
+
+
+    </section>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+  <audio id="midiAudio" preload="auto"></audio>
+</main>
+<dialog id="analysisGuide" aria-labelledby="analysisGuideTitle">
+  <header>
+    <h2 id="analysisGuideTitle">分析方式與容量</h2>
+    <form method="dialog"><button type="submit" autofocus>關閉</button></form>
+  </header>
+  <label class="guide-picker">查看分析方式
+    <select id="guideMode">
+      <option value="piano_solo">純鋼琴 · 抄下原本的鋼琴演奏</option>
+      <option value="tsumugi_v2">動畫歌鋼琴改編 · 把樂團歌曲編成雙手鋼琴</option>
+      <option value="groove_beta">Groove · 用鋼琴彈出主唱與樂團的律動</option>
+    </select>
+  </label>
+  <button type="button" id="guideJumpSize">查看這個模式的容量</button>
+  <section aria-labelledby="guideFlowTitle">
+    <h3 id="guideFlowTitle">從原音到雙手 MIDI</h3>
+    <ol>
+      <li><strong>取出要分析的原音</strong>整首匯入會讀完整首；框選試聽或裁掉 MV 頭尾，會先切出選區。FFmpeg 解碼音訊，工作室建立波形與原音試聽，後續步驟都使用這個範圍。</li>
+      <li data-guide-for="piano_solo"><strong>估計演奏速度</strong>工作室用 librosa 讀取 16 kHz 單聲道原音的強弱變化，估計每分鐘幾拍（BPM），寫進 MIDI。音符保留原演奏的落鍵時間。</li>
+      <li data-guide-for="piano_solo"><strong>聽出每一顆琴鍵</strong>ByteDance Piano Transcription 直接聽鋼琴錄音，辨識音高、按鍵與放鍵時間、力度和延音踏板。同時按下的和弦可以有多顆音。若模型載入或推論失敗，改用 Spotify Basic Pitch（ICASSP 2022 ONNX）估計音符與力度；備援結果沒有踏板資料。</li>
+      <li data-guide-for="piano_solo"><strong>分辨再次落鍵和自然漸弱</strong>取得 ByteDance 結果後，工作室對照原音的衰減、泛音和左右聲道起音，接回被拆開的延音，清除證據足夠的碎音。「重算快速樂句」和「清除全曲殘響」則是你可以另外啟動的編修工具。</li>
+      <li data-guide-for="piano_solo"><strong>核對快速音序與單音音高</strong>遇到快速上行或下行中兩鍵疑似顛倒，分別量左右聲道的起音。兩邊都支持才微調落鍵時間。新匯入與框選重算都會比對獨立單音的音高。較長的單音會再聽三段延音；若左右聲道一致支持鄰鍵，還會回頭檢查落鍵瞬間。原鍵有短弱音的線索或證據不足時，保留原音。</li>
+      <li data-guide-for="piano_solo"><strong>按音域分成左右手</strong>中央 C（MIDI 60）及以上放右手，較低的音放左手。這是方便 PianoGlow 分色的分法，實際演奏者的用手可能不同。</li>
+      <li data-guide-for="tsumugi_v2 groove_beta"><strong>把混在一起的歌聲和樂器拆開</strong>Stem Splitter 接收 44.1 kHz 雙聲道原音，分出人聲、貝斯、鼓、吉他、鋼琴和其他樂器。這一步得到的是可以分開聽的聲音。</li>
+      <li data-guide-for="tsumugi_v2 groove_beta"><strong>把各聲部抄成原曲草譜</strong>Tsumugi 用對應各聲部的轉錄模型找音高、起音和收音，再校對樂器種類與力度。SheetSage2-Refined 估計主唱旋律、拍點、重拍和拍號，人聲分軌協助分辨歌聲與樂器。Tsumugi 另外估計和弦與調性。結果合成一份多軌 MIDI，供後面編曲使用。</li>
+      <li data-guide-for="tsumugi_v2"><strong>先生成一份鋼琴改編草稿</strong>Tsumugi Piano Cover V2 讀取原曲草譜，也參考原音的節拍、旋律與聲音特徵，產生候選鋼琴樂句。稍後才決定哪些音會進入最終的雙手譜。</li>
+      <li data-guide-for="tsumugi_v2 groove_beta"><strong>回到原音，聽主唱和貝斯拖了多久</strong>Demucs htdemucs 再從原音分出人聲、貝斯和其他伴奏。torchcrepe Full 逐小段追蹤人聲與貝斯的音高和可信度，工作室再對照音量起伏，判斷延音、頓點與重唱的音節。這次分軌是為了校對彈法。</li>
+      <li data-guide-for="tsumugi_v2"><strong>選右手旋律，配上穩定的左手</strong>工作室以主唱為基準，從鋼琴草稿挑出起音接近、同音或高八度的音；對不上就保留主唱音，高音區稍微放輕。左手用貝斯與和聲打底，再從草稿挑少量輕聲和弦音；新增音數上限約為原伴奏音數的 15%。</li>
+      <li data-guide-for="groove_beta"><strong>照原曲的唱法與低音編成雙手</strong>右手彈主唱，左手取用貝斯、鍵盤與吉他。工作室用分離後的人聲確認歌聲出現的時段，把蓋過主唱的伴奏高音移低八度，低處已經擁擠就省略該音。前奏和間奏可保留高音樂句。兩手都提早收音時，會回到伴奏分軌確認是否還有和弦在響，再決定要不要延長。</li>
+      <li data-guide-for="groove_beta"><strong>檢查左手空白處是否漏了伴奏</strong>左手空白至少兩拍且達 1.2 秒時，工作室拿草譜中的伴奏音去比對分軌的實際音高。確認後最多同時補兩音，並避開右手同鍵。像〈Haru Wo Tsugeru〉0:34–0:49，前段保留人聲獨唱，到原曲約 0:41.68 弦樂進場才補左手。</li>
+      <li data-guide-for="piano_solo"><strong>用同一份 MIDI 比較鋼琴音色</strong>轉譜完成後，預設用 Yamaha Disklavier 試聽，也可切回 GeneralUser GS 舊音色。換音色時，音符、落鍵、力度和踏板都沿用同一份 MIDI。</li>
+      <li data-guide-for="tsumugi_v2 groove_beta"><strong>把雙手 MIDI 彈成你聽到的試聽</strong>工作室將定稿寫成左右手鋼琴 MIDI，用 GeneralUser GS 渲染成 MP3。把「原音—MIDI」滑桿拖到 MIDI 端，聽到的就是這份匯出譜的彈法。</li>
+    </ol>
+    <p data-guide-for="tsumugi_v2 groove_beta" class="quiet">同一首、同一範圍換模式時，若已有可沿用的原曲草譜或伴奏分析，會跳過已完成的步驟。若草譜沒有可用的主唱旋律，可換一段有主唱的原音試聽。</p>
+  </section>
+  <section id="yamahaGuide" data-guide-for="piano_solo" aria-labelledby="yamahaGuideTitle">
+    <h3 id="yamahaGuideTitle">Yamaha 鋼琴音色與取用方式</h3>
+    <ol>
+      <li><strong>在 MIDI Studio 試聽</strong>開啟已完成的純鋼琴歌曲，在播放器的「鋼琴音色」選 Yamaha Disklavier 或舊音色。第一次使用 Yamaha 時，工作室會用已儲存的 MIDI 生成試聽。</li>
+      <li><strong>找到音色檔</strong>啟動器會下載並安裝音色。把這個路徑貼到 Windows 檔案總管的網址列，就能找到音色檔。<p><code>%LOCALAPPDATA%\MIDI-Studio\soundfonts\YDP-GrandPiano-20160804.sf2</code></p>也可從 FreePats 下載壓縮檔，解壓後取用裡面的 <code>.sf2</code>。</li>
+      <li><strong>在 PianoGlow 使用</strong>從 Custom SoundFont 匯入上述 <code>.sf2</code>，再載入你的 MIDI。音色和譜檔是分開匯入的。</li>
+    </ol>
+    <p>音色是 Zenph Studios 為 OLPC 錄製的 Yamaha Disklavier Pro 實琴取樣，由 Roberto Gordo Saez 為 FreePats 製作 SoundFont，採 CC BY 3.0。可用於商業遊戲。公開分享音色或其渲染音訊時，請列出素材名稱、作者、來源、授權及改作資訊。歌曲或翻彈錄音的使用權要另外確認。</p>
+    <p>FreePats 原始頁面 <a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html" target="_blank" rel="noopener noreferrer">freepats.zenvoid.org/Piano/acoustic-grand-piano.html</a></p>
+    <p><a href="https://freepats.zenvoid.org/Piano/YDP-GrandPiano/YDP-GrandPiano-SF2-20160804.tar.bz2" target="_blank" rel="noopener noreferrer">從 FreePats 下載 Yamaha SF2 壓縮檔</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0 授權</a> · <a href="https://pianoglow.com/faq" target="_blank" rel="noopener noreferrer">PianoGlow 官方說明</a></p>
+  </section>
+  <section aria-labelledby="guideSizeTitle">
+    <h3 id="guideSizeTitle" tabindex="-1">這個模式用到的本機檔案</h3>
+    <dl>
+      <dt data-guide-for="piano_solo">ByteDance Piano · 鋼琴採譜</dt><dd data-guide-for="piano_solo" data-model-size="byteDance">—</dd>
+      <dt data-guide-for="piano_solo">Basic Pitch · 鋼琴採譜備援</dt><dd data-guide-for="piano_solo" data-model-size="basicPitch">—</dd>
+      <dt data-guide-for="tsumugi_v2 groove_beta">Stem Splitter · 原曲分軌</dt><dd data-guide-for="tsumugi_v2 groove_beta" data-model-size="stemSplitter">—</dd>
+      <dt data-guide-for="tsumugi_v2 groove_beta">Tsumugi · 分軌採譜與校對權重</dt><dd data-guide-for="tsumugi_v2 groove_beta" data-model-size="tsumugi">—</dd>
+      <dt data-guide-for="tsumugi_v2 groove_beta">SheetSage2-Refined · 主旋律與節拍</dt><dd data-guide-for="tsumugi_v2 groove_beta" data-model-size="sheetSage">—</dd>
+      <dt data-guide-for="tsumugi_v2">Tsumugi Piano Cover V2 · 生成候選鋼琴樂句</dt><dd data-guide-for="tsumugi_v2" data-model-size="cover">—</dd>
+      <dt data-guide-for="tsumugi_v2 groove_beta">Demucs htdemucs · 校對用分軌</dt><dd data-guide-for="tsumugi_v2 groove_beta" data-model-size="demucs">—</dd>
+      <dt data-guide-for="tsumugi_v2 groove_beta">torchcrepe Full · 追蹤人聲與貝斯音高</dt><dd data-guide-for="tsumugi_v2 groove_beta" data-model-size="crepe">—</dd>
+      <dt>GeneralUser GS · 鋼琴試聽音色</dt><dd data-model-size="soundfont">—</dd>
+      <dt data-guide-for="piano_solo">Yamaha Disklavier · 純鋼琴試聽音色</dt><dd data-guide-for="piano_solo" data-model-size="yamahaSoundfont">—</dd>
+      <dt><strong>模型與音色小計（含已安裝的備援）</strong></dt><dd id="guideTotal">—</dd>
+    </dl>
+    <p id="analysisStorageNotice" class="quiet" role="status">正在讀取本機檔案用量…</p>
+    <p class="quiet">容量按本機已安裝的檔案計算。同一模型跨模式共用一份。歌曲占用的空間可到「歌曲清單 → 暫存管理」查看。</p>
+    <details id="guideRuntime"><summary>執行環境占多少空間？</summary>
+      <dl><dt>MIDI Studio Python 環境</dt><dd data-model-size="studioRuntime">—</dd>
+        <dt>Tsumugi 獨立環境與安裝檔</dt><dd data-model-size="runtime">—</dd></dl>
+      <p class="quiet">環境資料夾可能已包含上方列出的權重，直接相加會重複計算。這裡顯示磁碟用量，執行時的顯卡記憶體另計。</p>
+    </details>
+  </section>
+</dialog>
+<dialog id="cacheDialog" aria-labelledby="cacheTitle">
+  <header>
+    <h2 id="cacheTitle">歌曲庫與暫存</h2>
+    <form method="dialog"><button type="submit" autofocus>關閉</button></form>
+  </header>
+  <label class="storage-location" id="cacheLocation" hidden>本機儲存位置
+    <input id="cachePath" type="text" readonly spellcheck="false">
+  </label>
+  <p id="cacheSummary" class="quiet">正在計算歌曲用量…</p>
+  <ul id="cacheList" aria-label="各歌曲儲存用量"></ul>
+  <div class="cache-controls">
+    <label for="cacheTarget">清理範圍</label>
+    <select id="cacheTarget"><option value="">全部歌曲</option></select>
+    <button id="cleanCache" type="button" disabled>清除可重建暫存</button>
+  </div>
+  <p id="cacheMessage" role="status" class="quiet"></p>
+  <p class="quiet" id="cacheHelp"></p>
+</dialog>
+<script defer src="/studio.js"></script>
+</body>
+</html>
